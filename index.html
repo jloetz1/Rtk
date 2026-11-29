@@ -1216,7 +1216,7 @@
       let state = {
         projects: [],
         activeProjectId: null,
-        rtkStateIndex: 0, // 0 FIXED, 1 FLOAT, 2 AUTO
+        rtkStateIndex: 0,
         source: 'ntrip',
         multiSelect: false,
         selectedIds: new Set(),
@@ -1262,7 +1262,6 @@
         return state.projects.find(p => p.id === state.activeProjectId) || state.projects[0] || null;
       }
 
-      // Theme
       function applyTheme(theme) {
         const isDark = theme === 'dark';
         document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
@@ -1275,7 +1274,6 @@
         drawSkyplot();
       }
 
-      // Toast
       let toastTimer = null;
       function showToast(msg, undoCallback) {
         const el = document.getElementById('toast');
@@ -1297,7 +1295,6 @@
         toastTimer = setTimeout(() => el.classList.remove('show'), 4500);
       }
 
-      // Navigation
       function switchScreen(name) {
         document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
         const target = document.getElementById('screen-' + name);
@@ -1327,7 +1324,6 @@
         document.getElementById('drawer-backdrop').classList.remove('open');
       }
 
-      // RTK Status Chip
       function renderRtkChip() {
         const cur = RTK_STATES[state.rtkStateIndex];
         const chip = document.getElementById('chip-rtk');
@@ -1337,7 +1333,6 @@
         document.getElementById('map-rms').textContent = `HRMS: ${cur.hrms} • VRMS: ${cur.vrms}`;
       }
 
-      // Multi-select helpers
       function enterMultiSelect(initialId) {
         state.multiSelect = true;
         state.selectedIds.clear();
@@ -1387,7 +1382,6 @@
         });
       }
 
-      // Share Modal
       function openShareModal(ids) {
         const targets = state.projects.filter(p => ids.includes(p.id));
         if (!targets.length) {
@@ -1410,8 +1404,7 @@
             lines.push(`"${p.name}",${pt.id},${pt.n},${pt.e},${pt.z},${pt.code}`);
           });
         });
-        return lines.join('
-');
+        return lines.join('\n');
       }
 
       function downloadCsv(filename, csvText) {
@@ -1426,7 +1419,6 @@
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
 
-      // Render Projects with Bidirectional Swipe + Long-Press Single-Tap Multi-Select
       function renderProjects() {
         const list = document.getElementById('project-list');
         list.innerHTML = '';
@@ -1566,7 +1558,6 @@
             }
           }
 
-          // Touch events
           card.addEventListener('touchstart', (e) => {
             const t = e.touches[0];
             onPointerDown(t.clientX, t.clientY);
@@ -1580,7 +1571,6 @@
           card.addEventListener('touchend', () => onPointerUp());
           card.addEventListener('touchcancel', () => onPointerUp());
 
-          // Mouse events (desktop testing)
           card.addEventListener('mousedown', (e) => {
             if (e.button !== 0) return;
             onPointerDown(e.clientX, e.clientY);
@@ -1594,7 +1584,6 @@
             window.addEventListener('mouseup', upHandler);
           });
 
-          // Click / Tap
           card.addEventListener('click', () => {
             if (justLongPressed) {
               justLongPressed = false;
@@ -1636,7 +1625,6 @@
         showToast('Sample projects restored');
       }
 
-      // Map Canvas
       const mapCanvas = document.getElementById('survey-map');
       const mapCtx = mapCanvas.getContext('2d');
 
@@ -1678,7 +1666,6 @@
         mapCtx.fillStyle = bg;
         mapCtx.fillRect(0, 0, w, h);
 
-        // Grid
         const step = 36 * state.mapCam.zoom;
         mapCtx.strokeStyle = grid;
         mapCtx.lineWidth = 1;
@@ -1704,7 +1691,6 @@
           };
         }
 
-        // Boundary polygon connecting points
         if (proj.points.length > 2) {
           mapCtx.beginPath();
           proj.points.forEach((pt, i) => {
@@ -1720,7 +1706,6 @@
           mapCtx.stroke();
         }
 
-        // Points
         proj.points.forEach(pt => {
           const s = toScreen(pt.n, pt.e);
           mapCtx.beginPath();
@@ -1736,7 +1721,6 @@
           mapCtx.fillText(pt.id, s.x + 7, s.y + 3);
         });
 
-        // Rover crosshair
         const rv = toScreen(state.rover.n, state.rover.e);
         mapCtx.beginPath();
         mapCtx.arc(rv.x, rv.y, 12, 0, Math.PI * 2);
@@ -1752,7 +1736,6 @@
         mapCtx.stroke();
       }
 
-      // Map Drag + Tap to Move Rover
       let mapDrag = null;
       mapCanvas.addEventListener('pointerdown', (e) => {
         mapCanvas.setPointerCapture(e.pointerId);
@@ -1786,7 +1769,6 @@
         mapDrag = null;
       });
 
-      // Measure 3-Epoch Shot
       document.getElementById('btn-measure').addEventListener('click', () => {
         const proj = getActiveProject();
         if (!proj) { showToast('No active project'); return; }
@@ -1820,7 +1802,6 @@
         }, 420);
       });
 
-      // Points Table
       function renderPointsTable() {
         const proj = getActiveProject();
         const tbody = document.getElementById('points-tbody');
@@ -1845,7 +1826,6 @@
         });
       }
 
-      // Skyplot
       function drawSkyplot() {
         const c = document.getElementById('skyplot-canvas');
         if (!c) return;
@@ -1901,7 +1881,6 @@
         }[m]));
       }
 
-      // Wire UI Events
       document.getElementById('btn-menu').onclick = openDrawer;
       document.getElementById('drawer-backdrop').onclick = closeDrawer;
       document.querySelectorAll('.nav-item').forEach(btn => {
@@ -1917,7 +1896,6 @@
       document.getElementById('btn-theme-dark').onclick = () => applyTheme('dark');
       document.getElementById('btn-restore-samples').onclick = restoreSamples;
 
-      // Map controls
       document.getElementById('map-zoom-in').onclick = () => { state.mapCam.zoom = Math.min(6, state.mapCam.zoom * 1.25); drawMap(); };
       document.getElementById('map-zoom-out').onclick = () => { state.mapCam.zoom = Math.max(0.4, state.mapCam.zoom / 1.25); drawMap(); };
       document.getElementById('map-recenter').onclick = () => { state.mapCam.offsetX = 0; state.mapCam.offsetY = 0; state.mapCam.zoom = 1.8; drawMap(); };
@@ -1930,7 +1908,6 @@
         };
       });
 
-      // Multi-select bar actions
       document.getElementById('btn-multi-cancel').onclick = exitMultiSelect;
       document.getElementById('btn-select-all').onclick = () => {
         if (state.selectedIds.size === state.projects.length) {
@@ -1949,7 +1926,6 @@
         openShareModal(Array.from(state.selectedIds));
       };
 
-      // Modals open/close
       document.querySelectorAll('[data-close]').forEach(b => {
         b.onclick = () => document.getElementById(b.dataset.close).classList.remove('open');
       });
@@ -2005,8 +1981,7 @@
         if (!file || !proj) return;
         const reader = new FileReader();
         reader.onload = () => {
-          const lines = String(reader.result).split(/?
-/).filter(Boolean);
+          const lines = String(reader.result).split(/\r?\n/).filter(Boolean);
           let added = 0;
           lines.forEach((line, idx) => {
             const parts = line.split(',').map(s => s.trim());
@@ -2030,7 +2005,6 @@
         reader.readAsText(file);
       });
 
-      // Share actions
       document.getElementById('btn-share-csv').onclick = () => {
         const targets = state.projects.filter(p => state.shareTargetIds.includes(p.id));
         const csv = buildCsvForProjects(targets);
@@ -2041,8 +2015,7 @@
 
       document.getElementById('btn-share-copy').onclick = async () => {
         const targets = state.projects.filter(p => state.shareTargetIds.includes(p.id));
-        const summary = targets.map(p => `${p.name} (${p.pointCountDisplay || p.points.length} pts) - ${p.created}`).join('
-');
+        const summary = targets.map(p => `${p.name} (${p.pointCountDisplay || p.points.length} pts) - ${p.created}`).join('\n');
         try {
           await navigator.clipboard.writeText(summary);
           showToast('Summary copied to clipboard');
@@ -2054,8 +2027,7 @@
 
       document.getElementById('btn-share-native').onclick = async () => {
         const targets = state.projects.filter(p => state.shareTargetIds.includes(p.id));
-        const text = targets.map(p => `${p.name} (${p.pointCountDisplay || p.points.length} pts)`).join('
-');
+        const text = targets.map(p => `${p.name} (${p.pointCountDisplay || p.points.length} pts)`).join('\n');
         if (navigator.share) {
           try {
             await navigator.share({ title: 'GPS Survey Pro Export', text });
@@ -2073,16 +2045,15 @@
         showToast('Exported active project CSV');
       };
 
-      // Hardware source switchover simulation
       function switchSource(src) {
         state.source = src;
         document.getElementById('btn-src-ntrip').classList.toggle('active', src === 'ntrip');
         document.getElementById('btn-src-base').classList.toggle('active', src === 'base');
         document.getElementById('hw-source-status').textContent = 'Re-locking ambiguities...';
-        state.rtkStateIndex = 1; // FLOAT
+        state.rtkStateIndex = 1;
         renderRtkChip();
         setTimeout(() => {
-          state.rtkStateIndex = 0; // FIXED
+          state.rtkStateIndex = 0;
           renderRtkChip();
           document.getElementById('hw-source-status').textContent =
             src === 'ntrip' ? 'Connected: NTRIP Caster (RTCM 3.2)' : 'Connected: Local RTK Base (UHF 450 MHz)';
@@ -2093,7 +2064,6 @@
       document.getElementById('btn-src-ntrip').onclick = () => switchSource('ntrip');
       document.getElementById('btn-src-base').onclick = () => switchSource('base');
 
-      // PWA Service Worker & Install Prompt
       let deferredPrompt = null;
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
@@ -2120,7 +2090,6 @@
         document.getElementById('pwa-cache-status').textContent = 'Offline Cache: Requires HTTPS (GitHub Pages)';
       }
 
-      // Init
       loadState();
       const savedTheme = (() => { try { return localStorage.getItem(THEME_KEY); } catch (e) { return 'light'; } })();
       applyTheme(savedTheme || 'light');
