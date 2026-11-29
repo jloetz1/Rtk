@@ -1,0 +1,19 @@
+{
+  "name": "GPS Survey Pro",
+  "short_name": "GPS Survey",
+  "description": "Survey-grade mobile RTK GNSS data collection prototype",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f5f8",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

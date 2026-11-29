@@ -1,0 +1,2133 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="GPS Survey Pro" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <title>GPS SURVEY PRO</title>
+  <style>
+    :root {
+      --bg: #f2f4f7;
+      --surface: #ffffff;
+      --surface-2: #e9edf3;
+      --border: #d4dbe5;
+      --text: #111827;
+      --text-muted: #526071;
+      --accent: #eab308;
+      --accent-strong: #ca8a04;
+      --accent-text: #111827;
+      --primary: #2563eb;
+      --primary-text: #ffffff;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warn: #d97706;
+      --header-bg: #ffffff;
+      --header-border: #d4dbe5;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.07);
+      --map-bg: #e5ece6;
+      --map-grid: rgba(15, 23, 42, 0.08);
+    }
+
+    [data-theme="dark"] {
+      --bg: #111418;
+      --surface: #1b2028;
+      --surface-2: #242b35;
+      --border: #313a47;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #f5b800;
+      --accent-strong: #eab308;
+      --accent-text: #111418;
+      --primary: #3b82f6;
+      --primary-text: #ffffff;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --warn: #f59e0b;
+      --header-bg: #161a20;
+      --header-border: #2a323e;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --map-bg: #161d1a;
+      --map-grid: rgba(255, 255, 255, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, textarea, select {
+      user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      background: var(--bg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--header-bg);
+      border-bottom: 2px solid var(--accent);
+      z-index: 30;
+      flex-shrink: 0;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand span {
+      color: var(--accent-strong);
+    }
+
+    .status-chips {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .chip-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+    }
+
+    .rtk-chip {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      color: #fff;
+      background: var(--success);
+      cursor: pointer;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+    }
+
+    .rtk-chip.float { background: var(--warn); color: #111; }
+    .rtk-chip.auto { background: var(--danger); }
+
+    .sat-chip {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .batt-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 5px;
+      min-width: 38px;
+      line-height: 1.1;
+    }
+
+    .batt-val {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .batt-lbl {
+      font-size: 8px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.3px;
+    }
+
+    /* Main Content */
+    .main-view {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      position: relative;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .screen {
+      display: none;
+      height: 100%;
+    }
+
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Projects Screen */
+    .projects-wrap {
+      padding: 12px;
+      padding-bottom: 92px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--text-muted);
+      margin: 2px 0 -4px 2px;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .btn-primary-accent {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      border-radius: 10px;
+      padding: 13px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    .btn-small {
+      padding: 7px 12px;
+      font-size: 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .hint-bar {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      text-align: center;
+    }
+
+    /* Swipeable Project Cards */
+    .project-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .swipe-item {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface-2);
+      box-shadow: var(--shadow);
+      touch-action: pan-y;
+    }
+
+    .swipe-actions-left,
+    .swipe-actions-right {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 92px;
+      display: flex;
+      align-items: stretch;
+      z-index: 1;
+    }
+
+    .swipe-actions-left {
+      left: 0;
+    }
+
+    .swipe-actions-right {
+      right: 0;
+    }
+
+    .swipe-btn {
+      width: 100%;
+      border: none;
+      color: #fff;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .swipe-btn.share { background: var(--primary); }
+    .swipe-btn.delete { background: var(--danger); }
+
+    .project-card {
+      position: relative;
+      z-index: 2;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transform: translateX(0);
+      transition: transform 0.2s ease, border-color 0.15s ease, background 0.15s ease;
+      cursor: pointer;
+    }
+
+    .project-card.dragging {
+      transition: none;
+    }
+
+    .project-card.active-proj {
+      border: 2px solid var(--accent);
+    }
+
+    .project-card.selected {
+      border-color: var(--primary);
+      background: rgba(37, 99, 235, 0.08);
+    }
+
+    .select-box {
+      display: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 2px solid var(--border);
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 900;
+      color: #fff;
+      flex-shrink: 0;
+      background: var(--surface-2);
+    }
+
+    .multi-select-active .select-box {
+      display: flex;
+    }
+
+    .project-card.selected .select-box {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .proj-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .proj-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .proj-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .proj-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--accent);
+      color: var(--accent-text);
+      margin-bottom: 4px;
+    }
+
+    .proj-thumb {
+      width: 54px;
+      height: 54px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--map-bg);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 28px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Multi-Select Bottom Action Bar */
+    .multi-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--header-bg);
+      border-top: 2px solid var(--primary);
+      padding: 10px 12px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 40;
+      box-shadow: 0 -4px 16px rgba(0,0,0,0.18);
+    }
+
+    .multi-bar.visible {
+      display: flex;
+    }
+
+    .multi-count {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .multi-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-blue {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Map Screen */
+    .map-screen-wrap {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .map-stage {
+      flex: 1;
+      position: relative;
+      background: var(--map-bg);
+      overflow: hidden;
+    }
+
+    #survey-map {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    .map-overlay-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+      pointer-events: none;
+    }
+
+    .map-controls {
+      position: absolute;
+      right: 10px;
+      top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .map-ctrl-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 800;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
+
+    .measure-panel {
+      background: var(--surface);
+      border-top: 2px solid var(--border);
+      padding: 10px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .telemetry-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .code-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+    }
+
+    .code-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .code-chip.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent-strong);
+    }
+
+    .measure-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 118px;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .field-group label {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .field-group input, .field-group select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .btn-measure {
+      height: 39px;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-measure:disabled {
+      opacity: 0.7;
+    }
+
+    /* Points Screen */
+    .pad-screen {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 32px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .points-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .points-table th {
+      text-align: left;
+      font-size: 10px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 6px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .points-table td {
+      padding: 8px 4px;
+      border-bottom: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Hardware Screen */
+    .skyplot-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 6px 0;
+    }
+
+    .source-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .source-btn {
+      padding: 11px 8px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .source-btn.active {
+      border-color: var(--accent-strong);
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    /* Settings Screen */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .setting-row:last-child { border-bottom: none; }
+
+    .setting-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .setting-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .theme-pills {
+      display: flex;
+      gap: 4px;
+      background: var(--surface-2);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .theme-pill {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .theme-pill.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    /* Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 50;
+      display: none;
+    }
+
+    .drawer-backdrop.open { display: block; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 265px;
+      max-width: 82vw;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      z-index: 55;
+      transform: translateX(-100%);
+      transition: transform 0.22s ease;
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+      gap: 6px;
+    }
+
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-header {
+      padding: 8px 6px 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+    }
+
+    .modal h3 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(100px);
+      background: #111827;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 80;
+      transition: transform 0.22s ease;
+      max-width: 92vw;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .toast-undo {
+      background: var(--accent);
+      color: #111;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Persistent Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn" id="btn-menu" aria-label="Menu">&#9776;</button>
+        <div class="brand">GPS <span>SURVEY</span> PRO</div>
+      </div>
+      <div class="status-chips">
+        <div class="chip-col">
+          <div class="rtk-chip" id="chip-rtk" title="Tap to simulate RTK status">RTK FIXED</div>
+          <div class="sat-chip" id="chip-sats">SATS: 24</div>
+        </div>
+        <div class="batt-chip">
+          <span class="batt-val" id="chip-rtk-batt">92%</span>
+          <span class="batt-lbl">RTK</span>
+        </div>
+        <div class="batt-chip">
+          <span class="batt-val" id="chip-phn-batt">85%</span>
+          <span class="batt-lbl">PHN</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main View -->
+    <main class="main-view">
+      <!-- PROJECTS SCREEN -->
+      <section class="screen active" id="screen-projects">
+        <div class="projects-wrap" id="projects-container">
+          <div class="section-label">Start or Import</div>
+          <div class="action-row">
+            <button class="btn-primary-accent" id="btn-new-proj">+ CREATE NEW PROJECT</button>
+            <button class="btn-secondary" id="btn-import-proj">IMPORT</button>
+          </div>
+
+          <div class="hint-bar">
+            Swipe <strong>left</strong> to delete &bull; Swipe <strong>right</strong> to share &bull; <strong>Long-press</strong> to multi-select
+          </div>
+
+          <div class="section-label">Projects</div>
+          <div class="project-list" id="project-list"></div>
+        </div>
+      </section>
+
+      <!-- MAP SCREEN -->
+      <section class="screen" id="screen-map">
+        <div class="map-screen-wrap">
+          <div class="map-stage">
+            <canvas id="survey-map"></canvas>
+            <div class="map-overlay-top" id="map-proj-label">Active Project</div>
+            <div class="map-controls">
+              <button class="map-ctrl-btn" id="map-zoom-in">+</button>
+              <button class="map-ctrl-btn" id="map-zoom-out">&minus;</button>
+              <button class="map-ctrl-btn" id="map-recenter">&#8982;</button>
+            </div>
+          </div>
+          <div class="measure-panel">
+            <div class="telemetry-row">
+              <span id="map-rms">HRMS: 0.012m &bull; VRMS: 0.018m</span>
+              <span id="map-rover-coords">N: 1000.00 E: 500.00</span>
+            </div>
+            <div class="code-chips" id="code-chips">
+              <button class="code-chip active" data-code="TOPO">TOPO</button>
+              <button class="code-chip" data-code="BNDY">BNDY</button>
+              <button class="code-chip" data-code="UTIL">UTIL</button>
+              <button class="code-chip" data-code="EP">EP</button>
+              <button class="code-chip" data-code="CL">CL</button>
+            </div>
+            <div class="measure-grid">
+              <div class="field-group">
+                <label>Point ID</label>
+                <input type="text" id="input-pt-name" value="PT143" />
+              </div>
+              <div class="field-group">
+                <label>Feature Code</label>
+                <input type="text" id="input-pt-code" value="TOPO" />
+              </div>
+              <button class="btn-measure" id="btn-measure">MEASURE</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- POINT LIST SCREEN -->
+      <section class="screen" id="screen-points">
+        <div class="pad-screen">
+          <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <div style="font-weight:800; font-size:14px;" id="pts-proj-title">Points</div>
+              <div style="font-size:12px; color:var(--text-muted);" id="pts-proj-count">0 points</div>
+            </div>
+            <button class="btn-blue" id="btn-export-active-csv">Export CSV</button>
+          </div>
+          <div class="card" style="overflow-x:auto;">
+            <table class="points-table">
+              <thead>
+                <tr>
+                  <th>Point</th>
+                  <th>Northing</th>
+                  <th>Easting</th>
+                  <th>Elev</th>
+                  <th>Code</th>
+                </tr>
+              </thead>
+              <tbody id="points-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- HARDWARE SCREEN -->
+      <section class="screen" id="screen-hardware">
+        <div class="pad-screen">
+          <div class="card">
+            <div style="font-weight:800; font-size:14px; margin-bottom:4px;">Correction Source</div>
+            <div style="font-size:12px; color:var(--text-muted);" id="hw-source-status">Connected: NTRIP Caster (RTCM 3.2)</div>
+            <div class="source-toggle">
+              <button class="source-btn active" id="btn-src-ntrip">NTRIP Caster</button>
+              <button class="source-btn" id="btn-src-base">Local RTK Base</button>
+            </div>
+          </div>
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <div style="font-weight:800; font-size:14px;">GNSS Skyplot</div>
+              <div style="font-size:11px; color:var(--text-muted);">GPS / GLO / GAL / BDS</div>
+            </div>
+            <div class="skyplot-wrap">
+              <canvas id="skyplot-canvas" width="240" height="240"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS SCREEN -->
+      <section class="screen" id="screen-settings">
+        <div class="pad-screen">
+          <div class="card">
+            <div class="setting-row">
+              <div>
+                <div class="setting-title">Appearance</div>
+                <div class="setting-sub">High-contrast outdoor Light or Dark mode</div>
+              </div>
+              <div class="theme-pills">
+                <button class="theme-pill active" id="btn-theme-light">Light</button>
+                <button class="theme-pill" id="btn-theme-dark">Dark</button>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-title">PWA Offline Cache</div>
+                <div class="setting-sub" id="pwa-cache-status">Checking Service Worker...</div>
+              </div>
+              <button class="btn-small" id="btn-install-pwa" style="display:none;">Install App</button>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-title">Sample Projects</div>
+                <div class="setting-sub">Restore the 4 default demo jobs</div>
+              </div>
+              <button class="btn-small" id="btn-restore-samples">Restore</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Multi-Select Action Bar -->
+    <div class="multi-bar" id="multi-bar">
+      <div class="multi-count" id="multi-count">0 selected</div>
+      <div class="multi-btns">
+        <button class="btn-small" id="btn-select-all">All</button>
+        <button class="btn-blue" id="btn-multi-share">Share</button>
+        <button class="btn-danger" id="btn-multi-delete">Delete</button>
+        <button class="btn-small" id="btn-multi-cancel">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-header">
+      <div class="brand" style="font-size:16px;">GPS <span>SURVEY</span> PRO</div>
+      <div style="font-size:11px; color:var(--text-muted); margin-top:3px;">RTK Field Data Collector</div>
+    </div>
+    <button class="nav-item active" data-screen="projects">&#128193; Projects</button>
+    <button class="nav-item" data-screen="map">&#128506; Map View</button>
+    <button class="nav-item" data-screen="points">&#128203; Point List</button>
+    <button class="nav-item" data-screen="hardware">&#128225; Hardware / GNSS</button>
+    <button class="nav-item" data-screen="settings">&#9881; Settings</button>
+  </aside>
+
+  <!-- Create Project Modal -->
+  <div class="modal-backdrop" id="modal-new-proj">
+    <div class="modal">
+      <h3>Create New Project</h3>
+      <div class="field-group">
+        <label>Project Name</label>
+        <input type="text" id="new-proj-name" placeholder="e.g., PRJ-2026-045 - Creek Tract" />
+      </div>
+      <div class="field-group">
+        <label>Coordinate System</label>
+        <select id="new-proj-crs">
+          <option>NAD83 / Texas North Central (US ft)</option>
+          <option>NAD83 / UTM Zone 14N (m)</option>
+          <option>WGS84 / Local Site Calibration</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-small" data-close="modal-new-proj">Cancel</button>
+        <button class="btn-blue" id="confirm-new-proj">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import Modal -->
+  <div class="modal-backdrop" id="modal-import">
+    <div class="modal">
+      <h3>Import Coordinates (CSV)</h3>
+      <div style="font-size:12px; color:var(--text-muted);">
+        Import a PNEZD CSV file into the active project or load a sample control set.
+      </div>
+      <input type="file" id="csv-file-input" accept=".csv,.txt" style="font-size:12px;" />
+      <button class="btn-secondary" id="btn-load-sample-csv">Load Sample PNEZD Control Set</button>
+      <div class="modal-actions">
+        <button class="btn-small" data-close="modal-import">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share Modal -->
+  <div class="modal-backdrop" id="modal-share">
+    <div class="modal">
+      <h3 id="share-modal-title">Share Project</h3>
+      <div style="font-size:12px; color:var(--text-muted);" id="share-modal-desc"></div>
+      <button class="btn-blue" id="btn-share-csv">Download CSV Bundle</button>
+      <button class="btn-secondary" id="btn-share-copy">Copy Summary to Clipboard</button>
+      <button class="btn-primary-accent" id="btn-share-native">Open Native Share Sheet</button>
+      <div class="modal-actions">
+        <button class="btn-small" data-close="modal-share">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">
+    <span id="toast-msg"></span>
+    <button class="toast-undo" id="toast-undo" style="display:none;">UNDO</button>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'gps_survey_pro_v4';
+      const THEME_KEY = 'gps_survey_pro_theme';
+
+      function makeSamplePoints(prefix, count, baseN, baseE, baseZ) {
+        const codes = ['TOPO', 'BNDY', 'UTIL', 'EP', 'CL'];
+        const pts = [];
+        for (let i = 1; i <= count; i++) {
+          const angle = (i / count) * Math.PI * 2;
+          const r = 30 + (i % 5) * 18;
+          pts.push({
+            id: `${prefix}${String(i).padStart(3, '0')}`,
+            n: +(baseN + Math.sin(angle) * r).toFixed(3),
+            e: +(baseE + Math.cos(angle) * r).toFixed(3),
+            z: +(baseZ + (Math.sin(i) * 1.4)).toFixed(3),
+            code: codes[i % codes.length]
+          });
+        }
+        return pts;
+      }
+
+      function defaultProjects() {
+        return [
+          {
+            id: 'prj-042',
+            name: 'PRJ-2026-042 - Oak Ridge Estate',
+            created: 'Oct 24, 2026',
+            crs: 'NAD83 / Texas North Central',
+            pointCountDisplay: 142,
+            points: makeSamplePoints('PT', 18, 1000, 500, 342.5)
+          },
+          {
+            id: 'prj-039',
+            name: 'PRJ-2026-039 - Hwy 12 Survey',
+            created: 'Oct 21, 2026',
+            crs: 'NAD83 / Texas North Central',
+            pointCountDisplay: 29,
+            points: makeSamplePoints('HW', 12, 2400, 1200, 318.2)
+          },
+          {
+            id: 'prj-035',
+            name: 'PRJ-2026-035 - Miller Farm Boundary',
+            created: 'Oct 18, 2026',
+            crs: 'NAD83 / Texas North Central',
+            pointCountDisplay: 24,
+            points: makeSamplePoints('MF', 10, 1800, 900, 355.0)
+          },
+          {
+            id: 'prj-022',
+            name: 'PRJ-2026-022 - Downtown Topo',
+            created: 'Oct 12, 2026',
+            crs: 'NAD83 / Texas North Central',
+            pointCountDisplay: 28,
+            points: makeSamplePoints('DT', 14, 1500, 750, 329.8)
+          }
+        ];
+      }
+
+      let state = {
+        projects: [],
+        activeProjectId: null,
+        rtkStateIndex: 0, // 0 FIXED, 1 FLOAT, 2 AUTO
+        source: 'ntrip',
+        multiSelect: false,
+        selectedIds: new Set(),
+        shareTargetIds: [],
+        lastDeleted: null,
+        rover: { n: 1008.5, e: 512.2, z: 342.85 },
+        mapCam: { offsetX: 0, offsetY: 0, zoom: 1.8 }
+      };
+
+      const RTK_STATES = [
+        { label: 'RTK FIXED', cls: '', sats: 24, hrms: '0.012m', vrms: '0.018m' },
+        { label: 'RTK FLOAT', cls: 'float', sats: 17, hrms: '0.185m', vrms: '0.290m' },
+        { label: 'AUTONOMOUS', cls: 'auto', sats: 11, hrms: '1.420m', vrms: '2.150m' }
+      ];
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.projects) && parsed.projects.length > 0) {
+              state.projects = parsed.projects;
+              state.activeProjectId = parsed.activeProjectId || parsed.projects[0].id;
+              return;
+            }
+          }
+        } catch (e) {}
+        state.projects = defaultProjects();
+        state.activeProjectId = state.projects[0].id;
+        saveState();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            projects: state.projects,
+            activeProjectId: state.activeProjectId
+          }));
+        } catch (e) {}
+      }
+
+      function getActiveProject() {
+        return state.projects.find(p => p.id === state.activeProjectId) || state.projects[0] || null;
+      }
+
+      // Theme
+      function applyTheme(theme) {
+        const isDark = theme === 'dark';
+        document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        const meta = document.getElementById('meta-theme-color');
+        if (meta) meta.setAttribute('content', isDark ? '#161a20' : '#ffffff');
+        document.getElementById('btn-theme-light').classList.toggle('active', !isDark);
+        document.getElementById('btn-theme-dark').classList.toggle('active', isDark);
+        try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch (e) {}
+        drawMap();
+        drawSkyplot();
+      }
+
+      // Toast
+      let toastTimer = null;
+      function showToast(msg, undoCallback) {
+        const el = document.getElementById('toast');
+        const msgEl = document.getElementById('toast-msg');
+        const undoBtn = document.getElementById('toast-undo');
+        msgEl.textContent = msg;
+        if (undoCallback) {
+          undoBtn.style.display = 'inline-block';
+          undoBtn.onclick = () => {
+            undoCallback();
+            el.classList.remove('show');
+          };
+        } else {
+          undoBtn.style.display = 'none';
+          undoBtn.onclick = null;
+        }
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 4500);
+      }
+
+      // Navigation
+      function switchScreen(name) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        const target = document.getElementById('screen-' + name);
+        if (target) target.classList.add('active');
+        document.querySelectorAll('.nav-item').forEach(b => {
+          b.classList.toggle('active', b.dataset.screen === name);
+        });
+        closeDrawer();
+        if (name !== 'projects' && state.multiSelect) exitMultiSelect();
+        if (name === 'map') {
+          syncMapHeader();
+          setTimeout(resizeAndDrawMap, 30);
+        } else if (name === 'points') {
+          renderPointsTable();
+        } else if (name === 'hardware') {
+          drawSkyplot();
+        }
+      }
+
+      function openDrawer() {
+        document.getElementById('drawer').classList.add('open');
+        document.getElementById('drawer-backdrop').classList.add('open');
+      }
+
+      function closeDrawer() {
+        document.getElementById('drawer').classList.remove('open');
+        document.getElementById('drawer-backdrop').classList.remove('open');
+      }
+
+      // RTK Status Chip
+      function renderRtkChip() {
+        const cur = RTK_STATES[state.rtkStateIndex];
+        const chip = document.getElementById('chip-rtk');
+        chip.textContent = cur.label;
+        chip.className = 'rtk-chip ' + cur.cls;
+        document.getElementById('chip-sats').textContent = 'SATS: ' + cur.sats;
+        document.getElementById('map-rms').textContent = `HRMS: ${cur.hrms} • VRMS: ${cur.vrms}`;
+      }
+
+      // Multi-select helpers
+      function enterMultiSelect(initialId) {
+        state.multiSelect = true;
+        state.selectedIds.clear();
+        if (initialId) state.selectedIds.add(initialId);
+        document.getElementById('projects-container').classList.add('multi-select-active');
+        updateMultiBar();
+        renderProjects();
+      }
+
+      function exitMultiSelect() {
+        state.multiSelect = false;
+        state.selectedIds.clear();
+        document.getElementById('projects-container').classList.remove('multi-select-active');
+        document.getElementById('multi-bar').classList.remove('visible');
+        renderProjects();
+      }
+
+      function updateMultiBar() {
+        const bar = document.getElementById('multi-bar');
+        bar.classList.toggle('visible', state.multiSelect);
+        const count = state.selectedIds.size;
+        document.getElementById('multi-count').textContent = `${count} selected`;
+        const allSelected = state.projects.length > 0 && count === state.projects.length;
+        document.getElementById('btn-select-all').textContent = allSelected ? 'None' : 'All';
+      }
+
+      function deleteProjectsByIds(ids) {
+        const idSet = new Set(ids);
+        const snapshot = state.projects.map((p, idx) => ({ proj: p, idx })).filter(x => idSet.has(x.proj.id));
+        if (!snapshot.length) return;
+        const prevActive = state.activeProjectId;
+        state.projects = state.projects.filter(p => !idSet.has(p.id));
+        if (!state.projects.some(p => p.id === state.activeProjectId)) {
+          state.activeProjectId = state.projects[0] ? state.projects[0].id : null;
+        }
+        saveState();
+        if (state.multiSelect) exitMultiSelect();
+        else renderProjects();
+
+        showToast(`Deleted ${snapshot.length} project${snapshot.length > 1 ? 's' : ''}`, () => {
+          snapshot.sort((a, b) => a.idx - b.idx).forEach(item => {
+            state.projects.splice(Math.min(item.idx, state.projects.length), 0, item.proj);
+          });
+          state.activeProjectId = prevActive || (state.projects[0] && state.projects[0].id);
+          saveState();
+          renderProjects();
+        });
+      }
+
+      // Share Modal
+      function openShareModal(ids) {
+        const targets = state.projects.filter(p => ids.includes(p.id));
+        if (!targets.length) {
+          showToast('Select at least one project to share');
+          return;
+        }
+        state.shareTargetIds = targets.map(p => p.id);
+        document.getElementById('share-modal-title').textContent =
+          targets.length === 1 ? `Share: ${targets[0].name}` : `Share ${targets.length} Projects`;
+        const totalPts = targets.reduce((sum, p) => sum + (p.pointCountDisplay || p.points.length), 0);
+        document.getElementById('share-modal-desc').textContent =
+          `${targets.length} job(s) • ${totalPts} total survey points ready for export.`;
+        document.getElementById('modal-share').classList.add('open');
+      }
+
+      function buildCsvForProjects(projects) {
+        const lines = ['Project,PointID,Northing,Easting,Elevation,Code'];
+        projects.forEach(p => {
+          p.points.forEach(pt => {
+            lines.push(`"${p.name}",${pt.id},${pt.n},${pt.e},${pt.z},${pt.code}`);
+          });
+        });
+        return lines.join('
+');
+      }
+
+      function downloadCsv(filename, csvText) {
+        const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      // Render Projects with Bidirectional Swipe + Long-Press Single-Tap Multi-Select
+      function renderProjects() {
+        const list = document.getElementById('project-list');
+        list.innerHTML = '';
+
+        if (!state.projects.length) {
+          list.innerHTML = `
+            <div class="empty-state">
+              <div style="font-weight:800; font-size:15px;">No Projects Yet</div>
+              <div style="font-size:12px; color:var(--text-muted);">Create a new job or restore the sample projects.</div>
+              <button class="btn-primary-accent" id="btn-empty-restore">Restore Sample Projects</button>
+            </div>
+          `;
+          const restoreBtn = document.getElementById('btn-empty-restore');
+          if (restoreBtn) restoreBtn.onclick = restoreSamples;
+          return;
+        }
+
+        state.projects.forEach(proj => {
+          const isActive = proj.id === state.activeProjectId;
+          const isSelected = state.selectedIds.has(proj.id);
+
+          const wrap = document.createElement('div');
+          wrap.className = 'swipe-item';
+
+          wrap.innerHTML = `
+            <div class="swipe-actions-left">
+              <button class="swipe-btn share" type="button"><span>&#8599;</span><span>SHARE</span></button>
+            </div>
+            <div class="swipe-actions-right">
+              <button class="swipe-btn delete" type="button"><span>&#128465;</span><span>DELETE</span></button>
+            </div>
+            <div class="project-card ${isActive ? 'active-proj' : ''} ${isSelected ? 'selected' : ''}">
+              <div class="select-box">${isSelected ? '&#10003;' : ''}</div>
+              <div class="proj-info">
+                ${isActive ? '<div class="proj-badge">ACTIVE</div>' : ''}
+                <div class="proj-title">${escapeHtml(proj.name)}</div>
+                <div class="proj-meta">
+                  <span>${escapeHtml(proj.created)}</span>
+                  <span>&bull;</span>
+                  <span><strong>${proj.pointCountDisplay || proj.points.length}</strong> pts</span>
+                </div>
+              </div>
+              <div class="proj-thumb">
+                <svg width="46" height="46" viewBox="0 0 46 46">
+                  <polygon points="8,36 14,12 36,10 38,32" fill="rgba(34,197,94,0.2)" stroke="#16a34a" stroke-width="1.6"/>
+                  <circle cx="14" cy="12" r="2.5" fill="#eab308"/>
+                  <circle cx="36" cy="10" r="2.5" fill="#2563eb"/>
+                  <circle cx="38" cy="32" r="2.5" fill="#ef4444"/>
+                  <circle cx="8" cy="36" r="2.5" fill="#16a34a"/>
+                </svg>
+              </div>
+            </div>
+          `;
+
+          const card = wrap.querySelector('.project-card');
+          const shareBtn = wrap.querySelector('.swipe-btn.share');
+          const deleteBtn = wrap.querySelector('.swipe-btn.delete');
+
+          let currentX = 0;
+          let startX = 0;
+          let startY = 0;
+          let isDragging = false;
+          let moved = false;
+          let longPressTimer = null;
+          let justLongPressed = false;
+
+          function setOffset(x, animate) {
+            currentX = x;
+            card.classList.toggle('dragging', !animate);
+            card.style.transform = `translateX(${x}px)`;
+          }
+
+          shareBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setOffset(0, true);
+            openShareModal([proj.id]);
+          });
+
+          deleteBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            deleteProjectsByIds([proj.id]);
+          });
+
+          function onPointerDown(clientX, clientY) {
+            startX = clientX;
+            startY = clientY;
+            moved = false;
+            justLongPressed = false;
+            isDragging = true;
+
+            if (!state.multiSelect) {
+              clearTimeout(longPressTimer);
+              longPressTimer = setTimeout(() => {
+                if (!moved) {
+                  justLongPressed = true;
+                  isDragging = false;
+                  setOffset(0, true);
+                  if (navigator.vibrate) navigator.vibrate(25);
+                  enterMultiSelect(proj.id);
+                }
+              }, 450);
+            }
+          }
+
+          function onPointerMove(clientX, clientY) {
+            if (!isDragging) return;
+            const dx = clientX - startX;
+            const dy = clientY - startY;
+            if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
+              moved = true;
+              clearTimeout(longPressTimer);
+            }
+            if (state.multiSelect) return;
+            if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 6) {
+              const clamped = Math.max(-96, Math.min(96, currentX + dx * 0.85));
+              card.classList.add('dragging');
+              card.style.transform = `translateX(${clamped}px)`;
+              card.dataset.tempX = String(clamped);
+            }
+          }
+
+          function onPointerUp() {
+            clearTimeout(longPressTimer);
+            if (!isDragging) return;
+            isDragging = false;
+
+            if (state.multiSelect) return;
+
+            const tempX = parseFloat(card.dataset.tempX || String(currentX));
+            delete card.dataset.tempX;
+            if (tempX < -42) {
+              setOffset(-92, true);
+            } else if (tempX > 42) {
+              setOffset(92, true);
+            } else {
+              setOffset(0, true);
+            }
+          }
+
+          // Touch events
+          card.addEventListener('touchstart', (e) => {
+            const t = e.touches[0];
+            onPointerDown(t.clientX, t.clientY);
+          }, { passive: true });
+
+          card.addEventListener('touchmove', (e) => {
+            const t = e.touches[0];
+            onPointerMove(t.clientX, t.clientY);
+          }, { passive: true });
+
+          card.addEventListener('touchend', () => onPointerUp());
+          card.addEventListener('touchcancel', () => onPointerUp());
+
+          // Mouse events (desktop testing)
+          card.addEventListener('mousedown', (e) => {
+            if (e.button !== 0) return;
+            onPointerDown(e.clientX, e.clientY);
+            const moveHandler = (ev) => onPointerMove(ev.clientX, ev.clientY);
+            const upHandler = () => {
+              onPointerUp();
+              window.removeEventListener('mousemove', moveHandler);
+              window.removeEventListener('mouseup', upHandler);
+            };
+            window.addEventListener('mousemove', moveHandler);
+            window.addEventListener('mouseup', upHandler);
+          });
+
+          // Click / Tap
+          card.addEventListener('click', () => {
+            if (justLongPressed) {
+              justLongPressed = false;
+              return;
+            }
+            if (moved) return;
+
+            if (state.multiSelect) {
+              if (state.selectedIds.has(proj.id)) {
+                state.selectedIds.delete(proj.id);
+              } else {
+                state.selectedIds.add(proj.id);
+              }
+              updateMultiBar();
+              renderProjects();
+              return;
+            }
+
+            if (currentX !== 0) {
+              setOffset(0, true);
+              return;
+            }
+
+            state.activeProjectId = proj.id;
+            saveState();
+            renderProjects();
+            switchScreen('map');
+          });
+
+          list.appendChild(wrap);
+        });
+      }
+
+      function restoreSamples() {
+        state.projects = defaultProjects();
+        state.activeProjectId = state.projects[0].id;
+        saveState();
+        renderProjects();
+        showToast('Sample projects restored');
+      }
+
+      // Map Canvas
+      const mapCanvas = document.getElementById('survey-map');
+      const mapCtx = mapCanvas.getContext('2d');
+
+      function syncMapHeader() {
+        const proj = getActiveProject();
+        document.getElementById('map-proj-label').textContent = proj ? proj.name : 'No Active Project';
+        if (proj) {
+          const nextNum = (proj.pointCountDisplay || proj.points.length) + 1;
+          document.getElementById('input-pt-name').value = 'PT' + nextNum;
+          if (proj.points.length) {
+            const p0 = proj.points[0];
+            state.rover = { n: +(p0.n + 8).toFixed(2), e: +(p0.e + 6).toFixed(2), z: p0.z };
+          }
+        }
+        document.getElementById('map-rover-coords').textContent =
+          `N: ${state.rover.n.toFixed(2)} E: ${state.rover.e.toFixed(2)}`;
+      }
+
+      function resizeAndDrawMap() {
+        const rect = mapCanvas.parentElement.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = window.devicePixelRatio || 1;
+        mapCanvas.width = rect.width * dpr;
+        mapCanvas.height = rect.height * dpr;
+        mapCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawMap();
+      }
+
+      function drawMap() {
+        const rect = mapCanvas.parentElement.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const w = rect.width;
+        const h = rect.height;
+        const styles = getComputedStyle(document.documentElement);
+        const bg = styles.getPropertyValue('--map-bg').trim();
+        const grid = styles.getPropertyValue('--map-grid').trim();
+        const textColor = styles.getPropertyValue('--text').trim();
+
+        mapCtx.fillStyle = bg;
+        mapCtx.fillRect(0, 0, w, h);
+
+        // Grid
+        const step = 36 * state.mapCam.zoom;
+        mapCtx.strokeStyle = grid;
+        mapCtx.lineWidth = 1;
+        const startX = ((w / 2 + state.mapCam.offsetX) % step + step) % step;
+        const startY = ((h / 2 + state.mapCam.offsetY) % step + step) % step;
+        for (let x = startX; x < w; x += step) {
+          mapCtx.beginPath(); mapCtx.moveTo(x, 0); mapCtx.lineTo(x, h); mapCtx.stroke();
+        }
+        for (let y = startY; y < h; y += step) {
+          mapCtx.beginPath(); mapCtx.moveTo(0, y); mapCtx.lineTo(w, y); mapCtx.stroke();
+        }
+
+        const proj = getActiveProject();
+        if (!proj) return;
+
+        const refN = proj.points.length ? proj.points[0].n : 1000;
+        const refE = proj.points.length ? proj.points[0].e : 500;
+
+        function toScreen(n, e) {
+          return {
+            x: w / 2 + state.mapCam.offsetX + (e - refE) * state.mapCam.zoom * 1.4,
+            y: h / 2 + state.mapCam.offsetY - (n - refN) * state.mapCam.zoom * 1.4
+          };
+        }
+
+        // Boundary polygon connecting points
+        if (proj.points.length > 2) {
+          mapCtx.beginPath();
+          proj.points.forEach((pt, i) => {
+            const s = toScreen(pt.n, pt.e);
+            if (i === 0) mapCtx.moveTo(s.x, s.y);
+            else mapCtx.lineTo(s.x, s.y);
+          });
+          mapCtx.closePath();
+          mapCtx.fillStyle = 'rgba(22, 163, 74, 0.12)';
+          mapCtx.fill();
+          mapCtx.strokeStyle = '#16a34a';
+          mapCtx.lineWidth = 1.5;
+          mapCtx.stroke();
+        }
+
+        // Points
+        proj.points.forEach(pt => {
+          const s = toScreen(pt.n, pt.e);
+          mapCtx.beginPath();
+          mapCtx.arc(s.x, s.y, 4.5, 0, Math.PI * 2);
+          mapCtx.fillStyle = pt.code === 'BNDY' ? '#ef4444' : pt.code === 'UTIL' ? '#2563eb' : '#eab308';
+          mapCtx.fill();
+          mapCtx.strokeStyle = '#111';
+          mapCtx.lineWidth = 1;
+          mapCtx.stroke();
+
+          mapCtx.fillStyle = textColor;
+          mapCtx.font = 'bold 10px sans-serif';
+          mapCtx.fillText(pt.id, s.x + 7, s.y + 3);
+        });
+
+        // Rover crosshair
+        const rv = toScreen(state.rover.n, state.rover.e);
+        mapCtx.beginPath();
+        mapCtx.arc(rv.x, rv.y, 12, 0, Math.PI * 2);
+        mapCtx.fillStyle = 'rgba(37, 99, 235, 0.22)';
+        mapCtx.fill();
+        mapCtx.strokeStyle = '#2563eb';
+        mapCtx.lineWidth = 2;
+        mapCtx.stroke();
+
+        mapCtx.beginPath();
+        mapCtx.moveTo(rv.x - 16, rv.y); mapCtx.lineTo(rv.x + 16, rv.y);
+        mapCtx.moveTo(rv.x, rv.y - 16); mapCtx.lineTo(rv.x, rv.y + 16);
+        mapCtx.stroke();
+      }
+
+      // Map Drag + Tap to Move Rover
+      let mapDrag = null;
+      mapCanvas.addEventListener('pointerdown', (e) => {
+        mapCanvas.setPointerCapture(e.pointerId);
+        mapDrag = { x: e.clientX, y: e.clientY, ox: state.mapCam.offsetX, oy: state.mapCam.offsetY, moved: false };
+      });
+      mapCanvas.addEventListener('pointermove', (e) => {
+        if (!mapDrag) return;
+        const dx = e.clientX - mapDrag.x;
+        const dy = e.clientY - mapDrag.y;
+        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) mapDrag.moved = true;
+        if (mapDrag.moved) {
+          state.mapCam.offsetX = mapDrag.ox + dx;
+          state.mapCam.offsetY = mapDrag.oy + dy;
+          drawMap();
+        }
+      });
+      mapCanvas.addEventListener('pointerup', (e) => {
+        if (mapDrag && !mapDrag.moved) {
+          const rect = mapCanvas.getBoundingClientRect();
+          const px = e.clientX - rect.left;
+          const py = e.clientY - rect.top;
+          const proj = getActiveProject();
+          const refN = proj && proj.points.length ? proj.points[0].n : 1000;
+          const refE = proj && proj.points.length ? proj.points[0].e : 500;
+          state.rover.e = +(refE + (px - rect.width / 2 - state.mapCam.offsetX) / (state.mapCam.zoom * 1.4)).toFixed(3);
+          state.rover.n = +(refN - (py - rect.height / 2 - state.mapCam.offsetY) / (state.mapCam.zoom * 1.4)).toFixed(3);
+          document.getElementById('map-rover-coords').textContent =
+            `N: ${state.rover.n.toFixed(2)} E: ${state.rover.e.toFixed(2)}`;
+          drawMap();
+        }
+        mapDrag = null;
+      });
+
+      // Measure 3-Epoch Shot
+      document.getElementById('btn-measure').addEventListener('click', () => {
+        const proj = getActiveProject();
+        if (!proj) { showToast('No active project'); return; }
+        const btn = document.getElementById('btn-measure');
+        const ptId = document.getElementById('input-pt-name').value.trim() || ('PT' + (proj.points.length + 1));
+        const code = document.getElementById('input-pt-code').value.trim() || 'TOPO';
+        btn.disabled = true;
+        let epoch = 1;
+        btn.textContent = `EPOCH ${epoch}/3`;
+        const iv = setInterval(() => {
+          epoch++;
+          if (epoch <= 3) {
+            btn.textContent = `EPOCH ${epoch}/3`;
+          } else {
+            clearInterval(iv);
+            proj.points.push({
+              id: ptId,
+              n: +(state.rover.n + (Math.random() - 0.5) * 0.02).toFixed(3),
+              e: +(state.rover.e + (Math.random() - 0.5) * 0.02).toFixed(3),
+              z: +(state.rover.z + (Math.random() - 0.5) * 0.03).toFixed(3),
+              code
+            });
+            proj.pointCountDisplay = (proj.pointCountDisplay || proj.points.length - 1) + 1;
+            saveState();
+            btn.disabled = false;
+            btn.textContent = 'MEASURE';
+            document.getElementById('input-pt-name').value = 'PT' + (proj.pointCountDisplay + 1);
+            drawMap();
+            showToast(`Stored ${ptId} (${code})`);
+          }
+        }, 420);
+      });
+
+      // Points Table
+      function renderPointsTable() {
+        const proj = getActiveProject();
+        const tbody = document.getElementById('points-tbody');
+        tbody.innerHTML = '';
+        if (!proj) {
+          document.getElementById('pts-proj-title').textContent = 'No Active Project';
+          document.getElementById('pts-proj-count').textContent = '0 points';
+          return;
+        }
+        document.getElementById('pts-proj-title').textContent = proj.name;
+        document.getElementById('pts-proj-count').textContent = `${proj.points.length} stored points`;
+        proj.points.slice().reverse().forEach(pt => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>${escapeHtml(pt.id)}</strong></td>
+            <td>${pt.n.toFixed(3)}</td>
+            <td>${pt.e.toFixed(3)}</td>
+            <td>${pt.z.toFixed(3)}</td>
+            <td>${escapeHtml(pt.code)}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      // Skyplot
+      function drawSkyplot() {
+        const c = document.getElementById('skyplot-canvas');
+        if (!c) return;
+        const ctx = c.getContext('2d');
+        const styles = getComputedStyle(document.documentElement);
+        const border = styles.getPropertyValue('--border').trim();
+        const text = styles.getPropertyValue('--text-muted').trim();
+        const cx = 120, cy = 120, r = 100;
+
+        ctx.clearRect(0, 0, 240, 240);
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 1.2;
+        [r, r * 0.66, r * 0.33].forEach(rad => {
+          ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
+        });
+        ctx.beginPath();
+        ctx.moveTo(cx - r, cy); ctx.lineTo(cx + r, cy);
+        ctx.moveTo(cx, cy - r); ctx.lineTo(cx, cy + r);
+        ctx.stroke();
+
+        ctx.fillStyle = text;
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText('N', cx - 4, cy - r - 6);
+        ctx.fillText('S', cx - 4, cy + r + 14);
+        ctx.fillText('E', cx + r + 6, cy + 4);
+        ctx.fillText('W', cx - r - 16, cy + 4);
+
+        const sats = [
+          { az: 25, el: 65, col: '#16a34a', lbl: 'G12' },
+          { az: 78, el: 40, col: '#16a34a', lbl: 'G05' },
+          { az: 140, el: 55, col: '#2563eb', lbl: 'R09' },
+          { az: 205, el: 30, col: '#2563eb', lbl: 'R18' },
+          { az: 265, el: 72, col: '#eab308', lbl: 'E11' },
+          { az: 315, el: 48, col: '#eab308', lbl: 'E24' },
+          { az: 112, el: 22, col: '#dc2626', lbl: 'C07' }
+        ];
+        sats.forEach(s => {
+          const dist = ((90 - s.el) / 90) * r;
+          const rad = (s.az - 90) * Math.PI / 180;
+          const x = cx + Math.cos(rad) * dist;
+          const y = cy + Math.sin(rad) * dist;
+          ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2);
+          ctx.fillStyle = s.col; ctx.fill();
+          ctx.fillStyle = text;
+          ctx.font = 'bold 9px sans-serif';
+          ctx.fillText(s.lbl, x + 8, y + 3);
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, m => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+      }
+
+      // Wire UI Events
+      document.getElementById('btn-menu').onclick = openDrawer;
+      document.getElementById('drawer-backdrop').onclick = closeDrawer;
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.onclick = () => switchScreen(btn.dataset.screen);
+      });
+
+      document.getElementById('chip-rtk').onclick = () => {
+        state.rtkStateIndex = (state.rtkStateIndex + 1) % RTK_STATES.length;
+        renderRtkChip();
+      };
+
+      document.getElementById('btn-theme-light').onclick = () => applyTheme('light');
+      document.getElementById('btn-theme-dark').onclick = () => applyTheme('dark');
+      document.getElementById('btn-restore-samples').onclick = restoreSamples;
+
+      // Map controls
+      document.getElementById('map-zoom-in').onclick = () => { state.mapCam.zoom = Math.min(6, state.mapCam.zoom * 1.25); drawMap(); };
+      document.getElementById('map-zoom-out').onclick = () => { state.mapCam.zoom = Math.max(0.4, state.mapCam.zoom / 1.25); drawMap(); };
+      document.getElementById('map-recenter').onclick = () => { state.mapCam.offsetX = 0; state.mapCam.offsetY = 0; state.mapCam.zoom = 1.8; drawMap(); };
+
+      document.querySelectorAll('.code-chip').forEach(ch => {
+        ch.onclick = () => {
+          document.querySelectorAll('.code-chip').forEach(x => x.classList.remove('active'));
+          ch.classList.add('active');
+          document.getElementById('input-pt-code').value = ch.dataset.code;
+        };
+      });
+
+      // Multi-select bar actions
+      document.getElementById('btn-multi-cancel').onclick = exitMultiSelect;
+      document.getElementById('btn-select-all').onclick = () => {
+        if (state.selectedIds.size === state.projects.length) {
+          state.selectedIds.clear();
+        } else {
+          state.projects.forEach(p => state.selectedIds.add(p.id));
+        }
+        updateMultiBar();
+        renderProjects();
+      };
+      document.getElementById('btn-multi-delete').onclick = () => {
+        if (!state.selectedIds.size) return;
+        deleteProjectsByIds(Array.from(state.selectedIds));
+      };
+      document.getElementById('btn-multi-share').onclick = () => {
+        openShareModal(Array.from(state.selectedIds));
+      };
+
+      // Modals open/close
+      document.querySelectorAll('[data-close]').forEach(b => {
+        b.onclick = () => document.getElementById(b.dataset.close).classList.remove('open');
+      });
+
+      document.getElementById('btn-new-proj').onclick = () => {
+        document.getElementById('new-proj-name').value = '';
+        document.getElementById('modal-new-proj').classList.add('open');
+      };
+
+      document.getElementById('confirm-new-proj').onclick = () => {
+        const name = document.getElementById('new-proj-name').value.trim();
+        if (!name) { showToast('Enter a project name'); return; }
+        const crs = document.getElementById('new-proj-crs').value;
+        const newProj = {
+          id: 'prj-' + Date.now(),
+          name,
+          created: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+          crs,
+          pointCountDisplay: 0,
+          points: []
+        };
+        state.projects.unshift(newProj);
+        state.activeProjectId = newProj.id;
+        saveState();
+        document.getElementById('modal-new-proj').classList.remove('open');
+        renderProjects();
+        showToast('Project created');
+      };
+
+      document.getElementById('btn-import-proj').onclick = () => {
+        document.getElementById('modal-import').classList.add('open');
+      };
+
+      document.getElementById('btn-load-sample-csv').onclick = () => {
+        const proj = getActiveProject();
+        if (!proj) return;
+        const ctrl = [
+          { id: 'CP1', n: 1050.125, e: 540.880, z: 344.120, code: 'CTRL' },
+          { id: 'CP2', n: 960.410, e: 470.215, z: 341.050, code: 'CTRL' },
+          { id: 'CP3', n: 1025.900, e: 455.640, z: 343.310, code: 'CTRL' }
+        ];
+        proj.points.push(...ctrl);
+        proj.pointCountDisplay = (proj.pointCountDisplay || 0) + ctrl.length;
+        saveState();
+        renderProjects();
+        document.getElementById('modal-import').classList.remove('open');
+        showToast(`Imported 3 control points into ${proj.name}`);
+      };
+
+      document.getElementById('csv-file-input').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        const proj = getActiveProject();
+        if (!file || !proj) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const lines = String(reader.result).split(/?
+/).filter(Boolean);
+          let added = 0;
+          lines.forEach((line, idx) => {
+            const parts = line.split(',').map(s => s.trim());
+            if (parts.length >= 4 && !isNaN(parseFloat(parts[1]))) {
+              proj.points.push({
+                id: parts[0] || ('IMP' + idx),
+                n: parseFloat(parts[1]),
+                e: parseFloat(parts[2]),
+                z: parseFloat(parts[3]) || 0,
+                code: parts[4] || 'IMP'
+              });
+              added++;
+            }
+          });
+          proj.pointCountDisplay = (proj.pointCountDisplay || 0) + added;
+          saveState();
+          renderProjects();
+          document.getElementById('modal-import').classList.remove('open');
+          showToast(`Imported ${added} points from ${file.name}`);
+        };
+        reader.readAsText(file);
+      });
+
+      // Share actions
+      document.getElementById('btn-share-csv').onclick = () => {
+        const targets = state.projects.filter(p => state.shareTargetIds.includes(p.id));
+        const csv = buildCsvForProjects(targets);
+        downloadCsv('gps_survey_export.csv', csv);
+        document.getElementById('modal-share').classList.remove('open');
+        showToast('CSV downloaded');
+      };
+
+      document.getElementById('btn-share-copy').onclick = async () => {
+        const targets = state.projects.filter(p => state.shareTargetIds.includes(p.id));
+        const summary = targets.map(p => `${p.name} (${p.pointCountDisplay || p.points.length} pts) - ${p.created}`).join('
+');
+        try {
+          await navigator.clipboard.writeText(summary);
+          showToast('Summary copied to clipboard');
+        } catch (e) {
+          showToast('Clipboard blocked in this browser');
+        }
+        document.getElementById('modal-share').classList.remove('open');
+      };
+
+      document.getElementById('btn-share-native').onclick = async () => {
+        const targets = state.projects.filter(p => state.shareTargetIds.includes(p.id));
+        const text = targets.map(p => `${p.name} (${p.pointCountDisplay || p.points.length} pts)`).join('
+');
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: 'GPS Survey Pro Export', text });
+          } catch (e) {}
+        } else {
+          showToast('Native Share Sheet requires mobile HTTPS');
+        }
+        document.getElementById('modal-share').classList.remove('open');
+      };
+
+      document.getElementById('btn-export-active-csv').onclick = () => {
+        const proj = getActiveProject();
+        if (!proj) return;
+        downloadCsv(`${proj.id}.csv`, buildCsvForProjects([proj]));
+        showToast('Exported active project CSV');
+      };
+
+      // Hardware source switchover simulation
+      function switchSource(src) {
+        state.source = src;
+        document.getElementById('btn-src-ntrip').classList.toggle('active', src === 'ntrip');
+        document.getElementById('btn-src-base').classList.toggle('active', src === 'base');
+        document.getElementById('hw-source-status').textContent = 'Re-locking ambiguities...';
+        state.rtkStateIndex = 1; // FLOAT
+        renderRtkChip();
+        setTimeout(() => {
+          state.rtkStateIndex = 0; // FIXED
+          renderRtkChip();
+          document.getElementById('hw-source-status').textContent =
+            src === 'ntrip' ? 'Connected: NTRIP Caster (RTCM 3.2)' : 'Connected: Local RTK Base (UHF 450 MHz)';
+          showToast(`Fixed on ${src === 'ntrip' ? 'NTRIP Caster' : 'Local RTK Base'}`);
+        }, 1600);
+      }
+
+      document.getElementById('btn-src-ntrip').onclick = () => switchSource('ntrip');
+      document.getElementById('btn-src-base').onclick = () => switchSource('base');
+
+      // PWA Service Worker & Install Prompt
+      let deferredPrompt = null;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        const btn = document.getElementById('btn-install-pwa');
+        btn.style.display = 'inline-block';
+        btn.onclick = async () => {
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          btn.style.display = 'none';
+        };
+      });
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('./sw.js')
+          .then(() => {
+            document.getElementById('pwa-cache-status').textContent = 'Offline Cache: Active';
+          })
+          .catch(() => {
+            document.getElementById('pwa-cache-status').textContent = 'Offline Cache: Unavailable';
+          });
+      } else {
+        document.getElementById('pwa-cache-status').textContent = 'Offline Cache: Requires HTTPS (GitHub Pages)';
+      }
+
+      // Init
+      loadState();
+      const savedTheme = (() => { try { return localStorage.getItem(THEME_KEY); } catch (e) { return 'light'; } })();
+      applyTheme(savedTheme || 'light');
+      renderRtkChip();
+      renderProjects();
+      window.addEventListener('resize', resizeAndDrawMap);
+    })();
+  </script>
+</body>
+</html>
